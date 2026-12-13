@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trail Rider – Finn Derby</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #1f2d1f;
+            color: #f1ead9;
+            font-family: system-ui, sans-serif;
+        }
+        h1 { margin: 0.2em 0; }
+        canvas {
+            width: min(90vw, 70vh, 400px);
+            border: 4px solid #7a5230;
+            border-radius: 6px;
+        }
+        .scores { display: flex; gap: 2em; font-size: 1.1em; }
+        p { color: #c9bfa8; }
+        a { color: #f0a35e; }
+    </style>
+</head>
+<body>
+    <p><a href="index.html">← Home</a> &nbsp;·&nbsp; <a href="fromscratch.html">Mountain Biking</a></p>
+    <h1>Trail Rider</h1>
+    <div class="scores">
+        <div>Score: <span id="score">0</span></div>
+        <div>Best: <span id="best">0</span></div>
+    </div>
+    <p id="message">Press Space to start</p>
+    <canvas id="board" width="400" height="400"></canvas>
+    <p>Move with W A S D or the arrow keys. Grab the peaks to grow your trail, and watch out, you speed up every time.</p>
+
+    <script>
+        const SIZE = 20;          // cells per side
+        const CELL = 20;          // pixels per cell
+        const START_SPEED = 110;  // milliseconds per move at the start (lower is faster)
+        const FASTEST = 55;       // the game never gets faster than this
+        const SPEED_UP = 3;       // milliseconds shaved off for each peak collected
+        const RIDER = "🚵";
+        const PEAK = "⛰️";
+
+        const ctx = document.getElementById("board").getContext("2d");
+        const scoreEl = document.getElementById("score");
+        const bestEl = document.getElementById("best");
+        const messageEl = document.getElementById("message");
+
+        const UP = { x: 0, y: -1 }, DOWN = { x: 0, y: 1 };
+        const LEFT = { x: -1, y: 0 }, RIGHT = { x: 1, y: 0 };
+        const KEYS = {
+            w: UP, arrowup: UP,
+            s: DOWN, arrowdown: DOWN,
+            a: LEFT, arrowleft: LEFT,
+            d: RIGHT, arrowright: RIGHT
+        };
+
+        // High score is saved in the browser so it survives a refresh.
+        let best = Number(localStorage.getItem("trailRiderBest")) || 0;
+        bestEl.textContent = best;
+
+        let snake, prev, lastStep, dir, turns, food, score, speed, running = false;
+
+        function reset() {
+            snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+            dir = RIGHT;
+            prev = snake;
+            turns = [];
+            score = 0;
+            speed = START_SPEED;
+            scoreEl.textContent = score;
+            placeFood();
+            draw();
+        }
+
+        function placeFood() {
+            const free = [];
+            for (let x = 0; x < SIZE; x++) {
+                for (let y = 0; y < SIZE; y++) {
+                    if (!snake.some(s => s.x === x && s.y === y)) free.push({ x, y });
+                }
+            }
+            food = free[Math.floor(Math.random() * free.length)];
+        }
+
+        function tick() {
+            step();
+            if (running) setTimeout(tick, speed);
+        }
+
+        function step() {
+            dir = turns.shift() || dir;
+
+            const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+            const eating = food && head.x === food.x && head.y === food.y;
+            // The tail moves out of the way unless the snake is growing.
+            const body = eating ? snake : snake.slice(0, -1);
+
+            if (head.x < 0 || head.x >= SIZE || head.y < 0 || head.y >= SIZE ||
+                body.some(s => s.x === head.x && s.y === head.y)) {
+                return end("Wipeout!");
+            }
+
+            prev = snake;
+            lastStep = performance.now();
+            snake = [head, ...body];
+            if (eating) {
+                scoreEl.textContent = ++score;
+                speed = Math.max(FASTEST, speed - SPEED_UP);
+                placeFood();
+            }
+            if (!food) end("You rode every trail!");
+        }
+
+        function end(text) {
+            running = false;
+            draw();
+            let note = "";
+            if (score > best) {
+                best = score;
+                localStorage.setItem("trailRiderBest", best);
+                bestEl.textContent = best;
+                note = " New best score!";
+            }
+            messageEl.textContent = text + note + " Press Space to ride again.";
+        }
+
+        // t is how far the rider is between its last position (0) and its current one (1).
+        function draw(t = 1) {
+            // Grass background with a light checker pattern
+            for (let x = 0; x < SIZE; x++) {
+                for (let y = 0; y < SIZE; y++) {
+                    ctx.fillStyle = (x + y) % 2 ? "#4f7a3a" : "#56833f";
+                    ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+                }
+            }
+
+            if (food) emoji(PEAK, food.x, food.y);
+
+            const last = snake.length - 1;
+            const slide = (from, to) => ({
+                x: from.x + (to.x - from.x) * t,
+                y: from.y + (to.y - from.y) * t
+            });
+            // The body is a dirt trail. Middle cells stay put; only the tail and head slide.
+            prev.slice(0, last).forEach(s => dirt(s));
+            dirt(slide(prev[prev.length - 1], snake[last]));
+            const head = slide(prev[0], snake[0]);
+            dirt(head);
+            emoji(RIDER, head.x, head.y, dir === RIGHT);
+        }
+
+        function dirt(p) {
+            ctx.fillStyle = "#a9773f";
+            ctx.fillRect(p.x * CELL, p.y * CELL, CELL, CELL);
+            ctx.fillStyle = "#7a5230";   // tire track down the middle
+            ctx.fillRect(p.x * CELL + CELL / 2 - 1.5, p.y * CELL + CELL / 2 - 1.5, 3, 3);
+        }
+
+        function emoji(char, x, y, flip = false) {
+            ctx.save();
+            ctx.translate(x * CELL + CELL / 2, y * CELL + CELL / 2);
+            if (flip) ctx.scale(-1, 1);   // the rider faces left by default, so flip when heading right
+            ctx.font = CELL + "px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(char, 0, 1);
+            ctx.restore();
+        }
+
+        // Redraw on every screen refresh while the game is running.
+        function animate(now) {
+            if (!running) return;
+            draw(Math.max(0, Math.min((now - lastStep) / speed, 1)));
+            requestAnimationFrame(animate);
+        }
+
+        document.addEventListener("keydown", e => {
+            const key = e.key.toLowerCase();
+            if (key === " ") {
+                e.preventDefault();
+                if (!running) {
+                    reset();
+                    messageEl.textContent = "Ride!";
+                    running = true;
+                    lastStep = performance.now();
+                    setTimeout(tick, speed);
+                    requestAnimationFrame(animate);
+                }
+                return;
+            }
+
+            const next = KEYS[key];
+            if (!next) return;
+            e.preventDefault();
+            // Queue up to two turns so quick double taps aren't lost.
+            const lastTurn = turns[turns.length - 1] || dir;
+            // Only 90° turns: ignore the current direction and its reverse.
+            const turning = next.x * lastTurn.x + next.y * lastTurn.y === 0;
+            if (running && turning && turns.length < 2) turns.push(next);
+        });
+
+        reset();
+    </script>
+</body>
+</html>
