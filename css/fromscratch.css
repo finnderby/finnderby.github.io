@@ -105,11 +105,27 @@ a {
     border: 0;
 }
 
-/* Tableau dashboards are taller than a video */
+/* The Tableau dashboard is a fixed 1300 x 827 px, wider than the page column,
+   so this card breaks out of the column and is centered on the screen */
+.wide {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1360px, calc(100vw - 40px));
+    box-sizing: border-box;
+}
+
+.tableau {
+    position: relative;
+    overflow: hidden;
+    height: 827px;
+}
+
 .tableau iframe {
-    width: 100%;
-    height: 700px;
+    width: 1300px;
+    height: 827px;
     border: 0;
+    transform-origin: 0 0;   /* shrink from the top-left corner on small screens */
 }
 
 .caption {

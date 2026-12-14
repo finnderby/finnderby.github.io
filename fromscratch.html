@@ -66,7 +66,7 @@
             </div>
         </div>
 
-        <div class="card" id="data">
+        <div class="card wide" id="data">
             <h2>Speed by the Numbers</h2>
             <p>An interactive Tableau Public dashboard of the top speeds from the 2024 Formula 1 season. Hover over and click the charts to explore.</p>
             <div class="tableau">
@@ -81,5 +81,17 @@
     <div id="footer">
         <p>Built from a blank file by Finn Derby · <a href="index.html">Home</a> · <a href="webapp.html">Play Hot Lap</a></p>
     </div>
+
+    <script>
+        // Shrink the Tableau dashboard to fit if the screen is narrower than the dashboard.
+        function fitTableau() {
+            const box = document.querySelector(".tableau");
+            const scale = Math.min(1, box.clientWidth / 1300);
+            box.querySelector("iframe").style.transform = "scale(" + scale + ")";
+            box.style.height = (827 * scale) + "px";
+        }
+        window.addEventListener("resize", fitTableau);
+        fitTableau();
+    </script>
 </body>
 </html>
