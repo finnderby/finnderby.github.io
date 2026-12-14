@@ -2,7 +2,7 @@
 
 body {
     margin: 0;
-    background-color: #f4efe6;          /* custom background color: warm trail dust */
+    background-color: #eef0f2;          /* custom background color: light pit-lane gray */
     color: #2b2b2b;                      /* font color */
     font-family: Georgia, "Times New Roman", serif;   /* font family */
     line-height: 1.6;
@@ -13,13 +13,13 @@ h1, h2, nav {
 }
 
 h2 {
-    color: #3d5a3d;                      /* forest green headings */
-    border-bottom: 2px solid #c9b79c;
+    color: #1d1f22;                      /* charcoal headings */
+    border-bottom: 3px solid #c8102e;    /* racing red underline */
     padding-bottom: 4px;
 }
 
 a {
-    color: #a0522d;
+    color: #b0001e;
 }
 
 /* Div positioning: the menu sticks to the top while you scroll */
@@ -27,7 +27,7 @@ a {
     position: sticky;
     top: 0;
     z-index: 10;
-    background-color: #3d5a3d;
+    background-color: #1d1f22;
     padding: 10px 20px;
 }
 
@@ -45,9 +45,10 @@ a {
 /* Div positioning: the banner is relative so the badge can sit in its corner */
 #banner {
     position: relative;
-    background-color: #2f4a2f;
+    background-color: #2a2d31;
     color: #ffffff;
     text-align: center;
+    border-bottom: 6px solid #c8102e;
     padding: 50px 20px;
 }
 
@@ -60,7 +61,7 @@ a {
     position: absolute;
     right: 20px;
     bottom: -16px;
-    background-color: #e07a2f;
+    background-color: #c8102e;
     color: #ffffff;
     padding: 6px 14px;
     border-radius: 20px;
@@ -76,7 +77,7 @@ a {
 
 .card {
     background-color: #ffffff;
-    border-left: 6px solid #e07a2f;
+    border-left: 6px solid #c8102e;
     border-radius: 6px;
     padding: 10px 24px 20px;
     margin-bottom: 30px;
@@ -119,10 +120,10 @@ a {
 #footer {
     text-align: center;
     padding: 20px;
-    background-color: #3d5a3d;
+    background-color: #1d1f22;
     color: #ffffff;
 }
 
 #footer a {
-    color: #ffd7b0;
+    color: #ff8a80;
 }

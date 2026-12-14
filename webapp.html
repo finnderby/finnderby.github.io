@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Trail Rider – Finn Derby</title>
+    <title>Hot Lap – Finn Derby</title>
     <style>
         body {
             margin: 0;
@@ -12,40 +12,40 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #1f2d1f;
-            color: #f1ead9;
+            background: #16181b;
+            color: #f1f1f1;
             font-family: system-ui, sans-serif;
         }
         h1 { margin: 0.2em 0; }
         canvas {
             width: min(90vw, 70vh, 400px);
-            border: 4px solid #7a5230;
+            border: 4px solid #c8102e;
             border-radius: 6px;
         }
         .scores { display: flex; gap: 2em; font-size: 1.1em; }
-        p { color: #c9bfa8; }
-        a { color: #f0a35e; }
+        p { color: #b8bcc2; }
+        a { color: #ff6b5e; }
     </style>
 </head>
 <body>
-    <p><a href="index.html">← Home</a> &nbsp;·&nbsp; <a href="fromscratch.html">Mountain Biking</a></p>
-    <h1>Trail Rider</h1>
+    <p><a href="index.html">← Home</a> &nbsp;·&nbsp; <a href="fromscratch.html">Track Days</a></p>
+    <h1>Hot Lap</h1>
     <div class="scores">
         <div>Score: <span id="score">0</span></div>
         <div>Best: <span id="best">0</span></div>
     </div>
     <p id="message">Press Space to start</p>
     <canvas id="board" width="400" height="400"></canvas>
-    <p>Move with W A S D or the arrow keys. Grab the peaks to grow your trail, and watch out, you speed up every time.</p>
+    <p>Move with W A S D or the arrow keys. Grab the checkered flags to grow your curb, and watch out, you speed up every time.</p>
 
     <script>
         const SIZE = 20;          // cells per side
         const CELL = 20;          // pixels per cell
         const START_SPEED = 110;  // milliseconds per move at the start (lower is faster)
         const FASTEST = 55;       // the game never gets faster than this
-        const SPEED_UP = 3;       // milliseconds shaved off for each peak collected
-        const RIDER = "🚵";
-        const PEAK = "⛰️";
+        const SPEED_UP = 3;       // milliseconds shaved off for each flag collected
+        const CAR = "🏎️";
+        const FLAG = "🏁";
 
         const ctx = document.getElementById("board").getContext("2d");
         const scoreEl = document.getElementById("score");
@@ -62,7 +62,7 @@
         };
 
         // High score is saved in the browser so it survives a refresh.
-        let best = Number(localStorage.getItem("trailRiderBest")) || 0;
+        let best = Number(localStorage.getItem("hotLapBest")) || 0;
         bestEl.textContent = best;
 
         let snake, prev, lastStep, dir, turns, food, score, speed, running = false;
@@ -104,7 +104,7 @@
 
             if (head.x < 0 || head.x >= SIZE || head.y < 0 || head.y >= SIZE ||
                 body.some(s => s.x === head.x && s.y === head.y)) {
-                return end("Wipeout!");
+                return end("Crash!");
             }
 
             prev = snake;
@@ -115,7 +115,7 @@
                 speed = Math.max(FASTEST, speed - SPEED_UP);
                 placeFood();
             }
-            if (!food) end("You rode every trail!");
+            if (!food) end("Perfect lap, you filled the whole track!");
         }
 
         function end(text) {
@@ -124,49 +124,46 @@
             let note = "";
             if (score > best) {
                 best = score;
-                localStorage.setItem("trailRiderBest", best);
+                localStorage.setItem("hotLapBest", best);
                 bestEl.textContent = best;
                 note = " New best score!";
             }
-            messageEl.textContent = text + note + " Press Space to ride again.";
+            messageEl.textContent = text + note + " Press Space to go again.";
         }
 
-        // t is how far the rider is between its last position (0) and its current one (1).
+        // t is how far the car is between its last position (0) and its current one (1).
         function draw(t = 1) {
-            // Grass background with a light checker pattern
+            // Asphalt background with a light checker pattern
             for (let x = 0; x < SIZE; x++) {
                 for (let y = 0; y < SIZE; y++) {
-                    ctx.fillStyle = (x + y) % 2 ? "#4f7a3a" : "#56833f";
+                    ctx.fillStyle = (x + y) % 2 ? "#3a3d42" : "#404349";
                     ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
                 }
             }
 
-            if (food) emoji(PEAK, food.x, food.y);
+            if (food) emoji(FLAG, food.x, food.y);
 
             const last = snake.length - 1;
             const slide = (from, to) => ({
                 x: from.x + (to.x - from.x) * t,
                 y: from.y + (to.y - from.y) * t
             });
-            // The body is a dirt trail. Middle cells stay put; only the tail and head slide.
-            prev.slice(0, last).forEach(s => dirt(s));
-            dirt(slide(prev[prev.length - 1], snake[last]));
+            // The body is a red-and-white racing curb. Middle cells stay put; only the tail and head slide.
+            prev.slice(0, last).forEach((s, i) => curb(s, i));
+            curb(slide(prev[prev.length - 1], snake[last]), last);
             const head = slide(prev[0], snake[0]);
-            dirt(head);
-            emoji(RIDER, head.x, head.y, dir === RIGHT);
+            emoji(CAR, head.x, head.y, dir === RIGHT);
         }
 
-        function dirt(p) {
-            ctx.fillStyle = "#a9773f";
+        function curb(p, i) {
+            ctx.fillStyle = i % 2 ? "#f1f1f1" : "#d62828";
             ctx.fillRect(p.x * CELL, p.y * CELL, CELL, CELL);
-            ctx.fillStyle = "#7a5230";   // tire track down the middle
-            ctx.fillRect(p.x * CELL + CELL / 2 - 1.5, p.y * CELL + CELL / 2 - 1.5, 3, 3);
         }
 
         function emoji(char, x, y, flip = false) {
             ctx.save();
             ctx.translate(x * CELL + CELL / 2, y * CELL + CELL / 2);
-            if (flip) ctx.scale(-1, 1);   // the rider faces left by default, so flip when heading right
+            if (flip) ctx.scale(-1, 1);   // the car faces left by default, so flip when heading right
             ctx.font = CELL + "px sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -187,7 +184,7 @@
                 e.preventDefault();
                 if (!running) {
                     reset();
-                    messageEl.textContent = "Ride!";
+                    messageEl.textContent = "Green flag!";
                     running = true;
                     lastStep = performance.now();
                     setTimeout(tick, speed);
