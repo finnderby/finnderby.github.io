@@ -76,6 +76,7 @@ a {
 }
 
 .card {
+    scroll-margin-top: 60px;   /* so the sticky menu doesn't cover a heading after an on-page anchor jump */
     background-color: #ffffff;
     border-left: 6px solid #c8102e;
     border-radius: 6px;
