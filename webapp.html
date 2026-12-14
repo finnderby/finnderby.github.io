@@ -36,7 +36,7 @@
     </div>
     <p id="message">Press Space to start</p>
     <canvas id="board" width="400" height="400"></canvas>
-    <p>Move with W A S D or the arrow keys. Grab the checkered flags to grow your curb, and watch out, you speed up every time.</p>
+    <p>Move with W A S D or the arrow keys. Grab the checkered flags to lay down more rubber, and watch out, you speed up every time.</p>
 
     <script>
         const SIZE = 20;          // cells per side
@@ -136,7 +136,7 @@
             // Asphalt background with a light checker pattern
             for (let x = 0; x < SIZE; x++) {
                 for (let y = 0; y < SIZE; y++) {
-                    ctx.fillStyle = (x + y) % 2 ? "#3a3d42" : "#404349";
+                    ctx.fillStyle = (x + y) % 2 ? "#6a6e75" : "#72767d";
                     ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
                 }
             }
@@ -148,16 +148,18 @@
                 x: from.x + (to.x - from.x) * t,
                 y: from.y + (to.y - from.y) * t
             });
-            // The body is a red-and-white racing curb. Middle cells stay put; only the tail and head slide.
-            prev.slice(0, last).forEach((s, i) => curb(s, i));
-            curb(slide(prev[prev.length - 1], snake[last]), last);
+            // The body is a trail of black skid marks. Middle cells stay put; only the tail and head slide.
+            prev.slice(0, last).forEach(s => skid(s));
+            skid(slide(prev[prev.length - 1], snake[last]));
             const head = slide(prev[0], snake[0]);
             emoji(CAR, head.x, head.y, dir === RIGHT);
         }
 
-        function curb(p, i) {
-            ctx.fillStyle = i % 2 ? "#f1f1f1" : "#d62828";
+        function skid(p) {
+            ctx.fillStyle = "#1b1c1f";   // burnt rubber
             ctx.fillRect(p.x * CELL, p.y * CELL, CELL, CELL);
+            ctx.fillStyle = "#2e3035";   // faint tread in the middle
+            ctx.fillRect(p.x * CELL + 5, p.y * CELL + 5, CELL - 10, CELL - 10);
         }
 
         function emoji(char, x, y, flip = false) {
